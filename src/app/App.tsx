@@ -135,6 +135,48 @@ export default function App() {
             </div>
           </div>
 
+          <div>
+            <p className="text-[11px] font-semibold text-black/40 uppercase tracking-widest mb-4">In Context / Image Background</p>
+            <div className="flex flex-wrap gap-5">
+              <div
+                className="relative flex h-64 w-full max-w-[540px] items-end overflow-hidden rounded-2xl bg-cover bg-center p-6"
+                style={{
+                  backgroundImage: "url('https://images.unsplash.com/photo-1500534623283-312aade485b7?auto=format&fit=crop&w=1200&q=85')",
+                  boxShadow: "0 2px 12px rgba(0,0,0,0.12)",
+                }}
+              >
+                <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-transparent" />
+                <div className="relative flex w-full items-end justify-between gap-4">
+                  <div className="text-white">
+                    <p className="text-xl font-semibold">Explore the outdoors</p>
+                    <p className="mt-1 text-sm text-white/75">Liquid glass stays legible over photography.</p>
+                  </div>
+                  <LiquidButton prominent>
+                    Explore
+                  </LiquidButton>
+                </div>
+              </div>
+              <div
+                className="relative flex h-64 w-full max-w-[540px] items-end overflow-hidden rounded-2xl bg-cover bg-center p-6"
+                style={{
+                  backgroundImage: "url('https://images.unsplash.com/photo-1493246507139-91e8fad9978e?auto=format&fit=crop&w=1200&q=85')",
+                  boxShadow: "0 2px 12px rgba(0,0,0,0.12)",
+                }}
+              >
+                <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-transparent" />
+                <div className="relative flex w-full items-end justify-between gap-4">
+                  <div className="text-white">
+                    <p className="text-xl font-semibold">Find your next trail</p>
+                    <p className="mt-1 text-sm text-white/75">The regular material keeps its glass treatment.</p>
+                  </div>
+                  <LiquidButton>
+                    Discover
+                  </LiquidButton>
+                </div>
+              </div>
+            </div>
+          </div>
+
         </div>
       </div>
     );
