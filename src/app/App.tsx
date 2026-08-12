@@ -1,183 +1,5 @@
 import { useState } from "react";
-import svgPaths from "@/imports/ButtonButton/svg-yfrcug2xuk";
-
-// ─── Types ────────────────────────────────────
-
-interface LayerSpec {
-  id: string;
-  name: string;
-  visible: boolean;
-  position: { top: number; right: number; bottom: number; left: number };
-  borderRadius: number;
-  background?: string;
-  mixBlendMode?: string;
-  boxShadow?: string;
-}
-
-// ─── Default layer specs ──────────────────────
-
-const defaultProminentFalseLayers: LayerSpec[] = [
-  {
-    id: "layer0",
-    name: "Layer 0",
-    visible: true,
-    position: { top: 0, right: 0, bottom: 0, left: 0 },
-    borderRadius: 1000,
-    background: "linear-gradient(0deg, rgba(0,0,0,0.21), rgba(0,0,0,0.21)), #FFFFFF",
-    boxShadow: "0px 8px 15px rgba(0,0,0,0.02), -1.25px 0px 0px -0.75px #BABABA, 1.25px 0px 0px -0.75px #BABABA, 0px 0px 0px 0.5px #E8E8E8",
-  },
-  {
-    id: "layer1a",
-    name: "Layer 1 — plus-lighter",
-    visible: true,
-    position: { top: 0, right: 0, bottom: 0, left: 0 },
-    borderRadius: 1000,
-    background: "rgba(68,68,68,0.6)",
-    mixBlendMode: "plus-lighter",
-  },
-  {
-    id: "layer1b",
-    name: "Layer 1 — luminosity",
-    visible: true,
-    position: { top: 0, right: 0, bottom: 0, left: 0 },
-    borderRadius: 1000,
-    background: "rgba(248,248,248,0.05)",
-    mixBlendMode: "luminosity",
-  },
-  {
-    id: "layer1c",
-    name: "Layer 1 — inset shadows",
-    visible: true,
-    position: { top: 0, right: 0, bottom: 0, left: 0 },
-    borderRadius: 1000,
-    boxShadow: "inset 0px -7px 5.4px rgba(255,255,255,0.21), inset 0px -4px 8px rgba(255,255,255,0.76), inset 0px 1px 0.5px #FFFFFF",
-  },
-];
-
-const defaultProminentTrueLayers: LayerSpec[] = [
-  {
-    id: "basewhite",
-    name: "BaseWhite",
-    visible: true,
-    position: { top: 0, right: 0, bottom: 0, left: 0 },
-    borderRadius: 1000,
-    background: "#FFFFFF",
-    boxShadow: "0px 8px 15px rgba(0,0,0,0.02), -1.25px 0px 0px -0.75px #BABABA, 1.25px 0px 0px -0.75px #BABABA, 0px 0px 0px 0.5px #E8E8E8",
-  },
-  {
-    id: "layer0",
-    name: "Layer 0",
-    visible: true,
-    position: { top: 0, right: 0, bottom: 0, left: 0 },
-    borderRadius: 1000,
-    background: "rgba(0,0,0,0.21)",
-  },
-  {
-    id: "tint",
-    name: "Tint",
-    visible: true,
-    position: { top: -1, right: -1, bottom: -1, left: -1 },
-    borderRadius: 1000,
-    background: "#FF2F00",
-    mixBlendMode: "plus-darker",
-  },
-  {
-    id: "layer1",
-    name: "Layer 1",
-    visible: true,
-    position: { top: 0, right: 0, bottom: 0, left: 0 },
-    borderRadius: 1000,
-    background: "rgba(68,68,68,0.6)",
-    mixBlendMode: "lighten",
-    boxShadow: "inset 0px -1px 0.5px rgba(255,255,255,0.2), inset 0px 1px 0.5px rgba(255,255,255,0.2)",
-  },
-  {
-    id: "layer2",
-    name: "Layer 2",
-    visible: true,
-    position: { top: 0, right: 0, bottom: 0, left: 0 },
-    borderRadius: 1000,
-    background: "rgba(248,248,248,0.05)",
-    mixBlendMode: "luminosity",
-  },
-];
-
-// ─── Glass Material ───────────────────────────
-// className controls outer size; default 48×48.
-// Pass className="absolute inset-0" to fill a parent.
-
-function GlassMaterial({ layers, className = "relative w-12 h-12", borderRadius = 10 }: {
-  layers: LayerSpec[];
-  className?: string;
-  borderRadius?: number;
-}) {
-  return (
-    <div className={className} style={{ borderRadius }}>
-      <div className="absolute inset-0 backdrop-blur-[3px]" style={{ borderRadius }}>
-        {layers.filter(l => l.visible).map(layer => (
-          <div
-            key={layer.id}
-            className="absolute"
-            style={{
-              top: layer.position.top,
-              right: layer.position.right,
-              bottom: layer.position.bottom,
-              left: layer.position.left,
-              borderRadius: layer.borderRadius,
-              background: layer.background,
-              mixBlendMode: layer.mixBlendMode as any,
-              boxShadow: layer.boxShadow,
-            }}
-          />
-        ))}
-      </div>
-    </div>
-  );
-}
-
-// ─── Message icon ─────────────────────────────
-
-function MessageIcon({ color = "#FF2F00" }: { color?: string }) {
-  return (
-    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" className="shrink-0">
-      <path d={svgPaths.p1dc68380} fill={color} />
-      <path d={svgPaths.p318b2500} fill={color} />
-      <path clipRule="evenodd" d={svgPaths.p24620b80} fill={color} fillRule="evenodd" />
-    </svg>
-  );
-}
-
-// ─── Button ───────────────────────────────────
-
-function GlassButton({ layers, prominent = false }: { layers: LayerSpec[]; prominent?: boolean }) {
-  return (
-    <button
-      className="relative inline-flex items-center justify-center px-5 py-[9px] rounded-[10px] select-none cursor-pointer active:scale-90 transition-transform duration-150 border-0 bg-transparent outline-none isolate"
-      style={{ height: 40 }}
-    >
-      {/* Glass Material background */}
-      <GlassMaterial layers={layers} className="absolute inset-0" borderRadius={10} />
-      {/* Content */}
-      <div className="relative z-10 flex flex-row items-center gap-[5px]">
-        <MessageIcon color={prominent ? "#ffffff" : "#FF2F00"} />
-        <span
-          className="whitespace-nowrap"
-          style={{
-            fontFamily: "'Pretendard JP', sans-serif",
-            fontFeatureSettings: '"ss10"',
-            fontStyle: "normal",
-            fontWeight: prominent ? 600 : 500,
-            fontSize: prominent ? 16 : 15,
-            lineHeight: prominent ? "24px" : "22px",
-            color: prominent ? "#FFFFFF" : "rgba(46,47,51,0.88)",
-          }}
-        >
-          Get in touch
-        </span>
-      </div>
-    </button>
-  );
-}
+import { LiquidButton, LiquidGlass, defaultLayers, prominentLayers, type LiquidLayer } from "./components/LiquidButton";
 
 // ─── UI helpers ───────────────────────────────
 
@@ -220,15 +42,15 @@ function Tag({ children }: { children: React.ReactNode }) {
 export default function App() {
   const [view, setView] = useState<"inspector" | "showcase">("showcase");
   const [prominent, setProminent] = useState(false);
-  const [falseLayers, setFalseLayers] = useState(defaultProminentFalseLayers);
-  const [trueLayers, setTrueLayers] = useState(defaultProminentTrueLayers);
+  const [falseLayers, setFalseLayers] = useState(defaultLayers);
+  const [trueLayers, setTrueLayers] = useState(prominentLayers);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const layers = prominent ? trueLayers : falseLayers;
   const setLayers = prominent ? setTrueLayers : setFalseLayers;
   const selected = layers.find(l => l.id === selectedId) ?? null;
 
-  function updateLayer(id: string, patch: Partial<LayerSpec>) {
+  function updateLayer(id: string, patch: Partial<LiquidLayer>) {
     setLayers(prev => prev.map(l => l.id === id ? { ...l, ...patch } : l));
   }
   function toggleVisible(id: string) {
@@ -241,7 +63,7 @@ export default function App() {
       <div className="size-full flex flex-col bg-[#dcdcdc] overflow-auto" style={{ fontFamily: "ui-sans-serif, system-ui, sans-serif" }}>
         {/* Toolbar */}
         <div className="flex items-center justify-between px-5 py-3 bg-white/60 border-b border-black/8 backdrop-blur-sm sticky top-0 z-10">
-          <p className="text-[13px] font-semibold text-black/70">Component Set</p>
+          <p className="text-[13px] font-semibold text-black/70">Liquid Glass CSS</p>
           <button
             onClick={() => setView("inspector")}
             className="flex items-center gap-1.5 text-[11px] font-medium px-3 py-1.5 rounded-lg border border-black/10 text-black/50 hover:text-black/80 hover:border-black/20 transition-colors bg-white/60"
@@ -260,7 +82,7 @@ export default function App() {
               {[false, true].map(p => (
                 <div key={String(p)} className="flex flex-col rounded-2xl overflow-hidden" style={{ background: "rgba(255,255,255,0.6)", boxShadow: "0 1px 0 rgba(255,255,255,0.8) inset, 0 2px 12px rgba(0,0,0,0.07)", backdropFilter: "blur(12px)", width: 260 }}>
                   <div className="flex items-center justify-center h-36 bg-[#e8e8e8]">
-                    <GlassMaterial layers={p ? trueLayers : falseLayers} />
+                    <LiquidGlass layers={p ? trueLayers : falseLayers} />
                   </div>
                   <div className="flex flex-col gap-3 px-4 py-4">
                     <div>
@@ -290,7 +112,7 @@ export default function App() {
               {[false, true].map(p => (
                 <div key={String(p)} className="flex flex-col rounded-2xl overflow-hidden" style={{ background: "rgba(255,255,255,0.6)", boxShadow: "0 1px 0 rgba(255,255,255,0.8) inset, 0 2px 12px rgba(0,0,0,0.07)", backdropFilter: "blur(12px)", width: 260 }}>
                   <div className="flex items-center justify-center h-36 bg-[#e8e8e8]">
-                    <GlassButton layers={p ? trueLayers : falseLayers} prominent={p} />
+                    <LiquidButton layers={p ? trueLayers : falseLayers} prominent={p} />
                   </div>
                   <div className="flex flex-col gap-3 px-4 py-4">
                     <div>
@@ -375,11 +197,11 @@ export default function App() {
       <div className="flex-1 flex flex-col items-center justify-center gap-6 bg-[#e8e8e8]">
         <div className="flex flex-col items-center gap-2">
           <p className="text-[10px] font-medium text-black/30 uppercase tracking-widest">Material</p>
-          <GlassMaterial layers={layers} />
+          <LiquidGlass layers={layers} />
         </div>
         <div className="flex flex-col items-center gap-2">
           <p className="text-[10px] font-medium text-black/30 uppercase tracking-widest">Button</p>
-          <GlassButton layers={layers} prominent={prominent} />
+          <LiquidButton layers={layers} prominent={prominent} />
         </div>
         <div className="flex gap-1.5">
           <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-black/10 text-black/50">Mode=Light</span>
@@ -453,7 +275,7 @@ export default function App() {
 
             <button
               onClick={() => {
-                const def = (prominent ? defaultProminentTrueLayers : defaultProminentFalseLayers).find(l => l.id === selected.id);
+                const def = (prominent ? prominentLayers : defaultLayers).find(l => l.id === selected.id);
                 if (def) updateLayer(selected.id, def);
               }}
               className="mt-auto text-[11px] py-2 rounded-lg border border-white/10 text-white/40 hover:text-white/70 hover:border-white/20 transition-colors"
