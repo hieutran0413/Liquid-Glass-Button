@@ -21,7 +21,7 @@ export const defaultLayers: LiquidLayer[] = [
   {
     id: "layer0", name: "Layer 0", visible: true,
     position: { top: 0, right: 0, bottom: 0, left: 0 }, borderRadius: 1000,
-    background: "linear-gradient(0deg, rgba(0,0,0,0.21), rgba(0,0,0,0.21)), #FFFFFF",
+    background: "linear-gradient(0deg, rgba(0,0,0,0.21), rgba(0,0,0,0.21)), rgba(255, 255, 255, 0.80)",
     boxShadow: "0px 8px 15px rgba(0,0,0,0.02), -1.25px 0px 0px -0.75px #BABABA, 1.25px 0px 0px -0.75px #BABABA, 0px 0px 0px 0.5px #E8E8E8",
   },
   {
