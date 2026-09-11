@@ -17,12 +17,22 @@ export interface LiquidLayer {
   boxShadow?: string;
 }
 
+export type GlassMode = "light" | "dark";
+
+// Chromium currently falls back from `plus-darker` to `normal`. This tint is
+// pre-composited against the fixed BaseWhite + Layer 0 backdrop so Layer 1's
+// supported `plus-lighter` produces the same yellow as WebKit/Figma.
+const supportsPlusDarker = typeof CSS !== "undefined" && CSS.supports("mix-blend-mode", "plus-darker");
+const prominentTint = supportsPlusDarker
+  ? { background: "#FFDD32", mixBlendMode: "plus-darker" as const }
+  : { background: "#C9A700", mixBlendMode: "normal" as const };
+
 export const defaultLayers: LiquidLayer[] = [
   {
     id: "layer0", name: "Layer 0", visible: true,
     position: { top: 0, right: 0, bottom: 0, left: 0 }, borderRadius: 1000,
-    background: "linear-gradient(0deg, rgba(0,0,0,0.21), rgba(0,0,0,0.21)), rgba(255, 255, 255, 0.80)",
-    boxShadow: "0px 8px 15px rgba(0,0,0,0.02), -1.25px 0px 0px -0.75px #BABABA, 1.25px 0px 0px -0.75px #BABABA, 0px 0px 0px 0.5px #E8E8E8",
+    background: "linear-gradient(0deg, rgba(0,0,0,0.21), rgba(0,0,0,0.21)), rgba(255,255,255,0.4)",
+    boxShadow: "0px 8px 15px rgba(0,0,0,0.02), -1.25px 0px 0px -0.75px rgba(31,26,26,0), 1.25px 0px 0px -0.75px rgba(31,26,26,0.27), 0px 0px 0px 0.5px rgba(37,31,31,0.18)",
   },
   {
     id: "layer1a", name: "Layer 1 — plus-lighter", visible: true,
@@ -37,7 +47,23 @@ export const defaultLayers: LiquidLayer[] = [
   {
     id: "layer1c", name: "Layer 1 — inset shadows", visible: true,
     position: { top: 0, right: 0, bottom: 0, left: 0 }, borderRadius: 1000,
-    boxShadow: "inset 0px -7px 5.4px rgba(255,255,255,0.21), inset 0px -4px 8px rgba(255,255,255,0.76), inset 0px 1px 0.5px #FFFFFF",
+    boxShadow: "inset 0px -0.45px 0px rgba(255,255,255,0.24), inset 0px -7px 5.4px rgba(255,255,255,0.01), inset 0px -4px 8px rgba(255,255,255,0.2), inset 0px 1px 0.5px rgba(255,255,255,0.13)",
+  },
+];
+
+export const darkDefaultLayers: LiquidLayer[] = [
+  {
+    id: "layer0", name: "Layer 0", visible: true,
+    position: { top: 0, right: 0, bottom: 0, left: 0 }, borderRadius: 1000,
+    background: "rgba(0,0,0,0.09)",
+    boxShadow: "0px 8px 15px rgba(0,0,0,0.02), -1.25px 0px 0px -0.75px rgba(56,56,56,0.3), 1.25px 0px 0px -0.75px rgba(56,56,56,0.43), 0px 0px 0px 0.5px rgba(58,53,53,0.35)",
+  },
+  {
+    id: "layer1", name: "Layer 1 — plus-lighter", visible: true,
+    position: { top: 0, right: 0, bottom: 0, left: 0 }, borderRadius: 1000,
+    background: "linear-gradient(180deg, rgba(0,0,0,0.258) 0%, rgba(56,56,56,0.216) 100%)",
+    mixBlendMode: "plus-lighter",
+    boxShadow: "inset 0px 1px 1px rgba(255,255,255,0.26), inset 0px 0px 0px 0.75px rgba(255,255,255,0.04), inset 0px -1px 0px rgba(255,255,255,0.08)",
   },
 ];
 
@@ -56,12 +82,12 @@ export const prominentLayers: LiquidLayer[] = [
   {
     id: "tint", name: "Tint", visible: true,
     position: { top: -1, right: -1, bottom: -1, left: -1 }, borderRadius: 1000,
-    background: "#FF2F00", mixBlendMode: "plus-darker",
+    ...prominentTint,
   },
   {
     id: "layer1", name: "Layer 1", visible: true,
     position: { top: 0, right: 0, bottom: 0, left: 0 }, borderRadius: 1000,
-    background: "rgba(68,68,68,0.6)", mixBlendMode: "lighten",
+    background: "rgba(68,68,68,0.6)", mixBlendMode: "plus-lighter",
     boxShadow: "inset 0px -1px 0.5px rgba(255,255,255,0.2), inset 0px 1px 0.5px rgba(255,255,255,0.2)",
   },
   {
@@ -71,15 +97,18 @@ export const prominentLayers: LiquidLayer[] = [
   },
 ];
 
-export function LiquidGlass({ layers, className = "relative w-12 h-12", borderRadius = 10 }: {
-  layers: LiquidLayer[];
+export function LiquidGlass({ layers, mode = "light", className = "relative w-12 h-12", borderRadius = 10 }: {
+  layers?: LiquidLayer[];
+  mode?: GlassMode;
   className?: string;
   borderRadius?: number;
 }) {
+  const resolvedLayers = layers ?? (mode === "dark" ? darkDefaultLayers : defaultLayers);
+
   return (
     <div className={className} style={{ borderRadius }}>
-      <div className="absolute inset-0 backdrop-blur-[3px]" style={{ borderRadius }}>
-        {layers.filter(({ visible }) => visible).map((layer) => (
+      <div className="absolute inset-0 backdrop-blur-[5px]" style={{ borderRadius }}>
+        {resolvedLayers.filter(({ visible }) => visible).map((layer) => (
           <div key={layer.id} className="absolute" style={{ ...layer.position, borderRadius: layer.borderRadius, background: layer.background, mixBlendMode: layer.mixBlendMode, boxShadow: layer.boxShadow }} />
         ))}
       </div>
@@ -92,24 +121,26 @@ function MessageIcon({ color }: { color: string }) {
 }
 
 export interface LiquidButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  mode?: GlassMode;
   prominent?: boolean;
   layers?: LiquidLayer[];
   leadingIcon?: ReactNode;
 }
 
-export function LiquidButton({ prominent = false, layers = prominent ? prominentLayers : defaultLayers, leadingIcon, children = "Get in touch", className = "", style, ...props }: LiquidButtonProps) {
-  const iconColor = prominent ? "#FFFFFF" : "#FF2F00";
+export function LiquidButton({ mode = "light", prominent = false, layers, leadingIcon, children = "Get in touch", className = "", style, ...props }: LiquidButtonProps) {
+  const contentColor = "#171719";
+  const resolvedLayers = layers ?? (prominent ? prominentLayers : mode === "dark" ? darkDefaultLayers : defaultLayers);
 
   return (
     <button
       {...props}
-      className={`relative inline-flex items-center justify-center px-5 py-[9px] rounded-[10px] select-none cursor-pointer active:scale-90 transition-transform duration-150 border-0 bg-transparent outline-none isolate ${className}`}
+      className={`relative inline-flex items-center justify-center overflow-visible px-5 py-[9px] rounded-[10px] select-none cursor-pointer active:scale-90 transition-transform duration-150 border-0 bg-transparent outline-none isolate ${className}`}
       style={{ height: 40, ...style }}
     >
-      <LiquidGlass layers={layers} className="absolute inset-0" borderRadius={10} />
+      <LiquidGlass layers={resolvedLayers} className="absolute inset-0" borderRadius={10} />
       <span className="relative z-10 flex items-center gap-[5px]">
-        {leadingIcon ?? <MessageIcon color={iconColor} />}
-        <span className="whitespace-nowrap" style={{ fontFamily: "'Pretendard JP', sans-serif", fontFeatureSettings: '"ss10"', fontStyle: "normal", fontWeight: prominent ? 600 : 500, fontSize: prominent ? 16 : 15, lineHeight: prominent ? "24px" : "22px", color: prominent ? "#FFFFFF" : "rgba(46,47,51,0.88)" }}>{children}</span>
+        {leadingIcon ?? <MessageIcon color={contentColor} />}
+        <span className="whitespace-nowrap" style={{ fontFamily: "'Pretendard JP', sans-serif", fontFeatureSettings: '"ss10"', fontStyle: "normal", fontWeight: prominent ? 600 : 500, fontSize: prominent ? 16 : 15, lineHeight: prominent ? "24px" : "22px", color: contentColor }}>{children}</span>
       </span>
     </button>
   );

@@ -96,7 +96,7 @@ export default function App() {
                     <div className="flex flex-col gap-1 text-[11px] text-black/50">
                       <div className="flex justify-between"><span>Size</span><span className="font-medium text-black/70">48 × 48</span></div>
                       <div className="flex justify-between"><span>Radius</span><span className="font-medium text-black/70">1000px</span></div>
-                      <div className="flex justify-between"><span>Blur</span><span className="font-medium text-black/70">3px</span></div>
+                      <div className="flex justify-between"><span>Blur</span><span className="font-medium text-black/70">5px</span></div>
                       <div className="flex justify-between"><span>Layers</span><span className="font-medium text-black/70">{p ? "BaseWhite · L0 · Tint · L1 · L2" : "L0 · L1"}</span></div>
                     </div>
                   </div>
@@ -169,7 +169,7 @@ export default function App() {
                     <p className="text-xl font-semibold">Find your next trail</p>
                     <p className="mt-1 text-sm text-white/75">The regular material keeps its glass treatment.</p>
                   </div>
-                  <LiquidButton>
+                  <LiquidButton mode="dark">
                     Discover
                   </LiquidButton>
                 </div>
