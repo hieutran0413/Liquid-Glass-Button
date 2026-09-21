@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { LiquidButton, LiquidGlass, defaultLayers, prominentLayers, type LiquidLayer } from "./components/LiquidButton";
+import { LiquidButton, LiquidGlass, darkDefaultLayers, defaultLayers, prominentLayers, type GlassMode, type LiquidLayer } from "./components/LiquidButton";
 
 // ─── UI helpers ───────────────────────────────
 
@@ -41,13 +41,15 @@ function Tag({ children }: { children: React.ReactNode }) {
 
 export default function App() {
   const [view, setView] = useState<"inspector" | "showcase">("showcase");
+  const [mode, setMode] = useState<GlassMode>("light");
   const [prominent, setProminent] = useState(false);
   const [falseLayers, setFalseLayers] = useState(defaultLayers);
+  const [darkFalseLayers, setDarkFalseLayers] = useState(darkDefaultLayers);
   const [trueLayers, setTrueLayers] = useState(prominentLayers);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  const layers = prominent ? trueLayers : falseLayers;
-  const setLayers = prominent ? setTrueLayers : setFalseLayers;
+  const layers = prominent ? trueLayers : mode === "dark" ? darkFalseLayers : falseLayers;
+  const setLayers = prominent ? setTrueLayers : mode === "dark" ? setDarkFalseLayers : setFalseLayers;
   const selected = layers.find(l => l.id === selectedId) ?? null;
 
   function updateLayer(id: string, patch: Partial<LiquidLayer>) {
@@ -56,6 +58,13 @@ export default function App() {
   function toggleVisible(id: string) {
     setLayers(prev => prev.map(l => l.id === id ? { ...l, visible: !l.visible } : l));
   }
+
+  const showcaseVariants: Array<{ mode: GlassMode; prominent: boolean; layers: LiquidLayer[] }> = [
+    { mode: "light", prominent: false, layers: falseLayers },
+    { mode: "light", prominent: true, layers: trueLayers },
+    { mode: "dark", prominent: false, layers: darkFalseLayers },
+    { mode: "dark", prominent: true, layers: trueLayers },
+  ];
 
   // ── Showcase view ──────────────────────────
   if (view === "showcase") {
@@ -79,10 +88,10 @@ export default function App() {
           <div>
             <p className="text-[11px] font-semibold text-black/40 uppercase tracking-widest mb-4">Glass Material / Regular / Small</p>
             <div className="flex flex-row gap-5 flex-wrap">
-              {[false, true].map(p => (
-                <div key={String(p)} className="flex flex-col rounded-2xl overflow-hidden" style={{ background: "rgba(255,255,255,0.6)", boxShadow: "0 1px 0 rgba(255,255,255,0.8) inset, 0 2px 12px rgba(0,0,0,0.07)", backdropFilter: "blur(12px)", width: 260 }}>
-                  <div className="flex items-center justify-center h-36 bg-[#e8e8e8]">
-                    <LiquidGlass layers={p ? trueLayers : falseLayers} />
+              {showcaseVariants.map(variant => (
+                <div key={`${variant.mode}-${variant.prominent}`} className="flex flex-col rounded-2xl overflow-hidden" style={{ background: "rgba(255,255,255,0.6)", boxShadow: "0 1px 0 rgba(255,255,255,0.8) inset, 0 2px 12px rgba(0,0,0,0.07)", backdropFilter: "blur(12px)", width: 260 }}>
+                  <div className="flex items-center justify-center h-36" style={{ background: variant.mode === "dark" ? "#000000" : "#ffffff" }}>
+                    <LiquidGlass layers={variant.layers} mode={variant.mode} />
                   </div>
                   <div className="flex flex-col gap-3 px-4 py-4">
                     <div>
@@ -91,13 +100,13 @@ export default function App() {
                     </div>
                     <div className="w-full h-px bg-black/6" />
                     <div className="flex flex-wrap gap-1.5">
-                      <Tag>Mode=Light</Tag><Tag>Active=True</Tag><Tag>Prominent={p ? "True" : "False"}</Tag>
+                      <Tag>Mode={variant.mode}</Tag><Tag>Active=False</Tag><Tag>Prominent={variant.prominent ? "True" : "False"}</Tag>
                     </div>
                     <div className="flex flex-col gap-1 text-[11px] text-black/50">
                       <div className="flex justify-between"><span>Size</span><span className="font-medium text-black/70">48 × 48</span></div>
                       <div className="flex justify-between"><span>Radius</span><span className="font-medium text-black/70">1000px</span></div>
                       <div className="flex justify-between"><span>Blur</span><span className="font-medium text-black/70">5px</span></div>
-                      <div className="flex justify-between"><span>Layers</span><span className="font-medium text-black/70">{p ? "BaseWhite · L0 · Tint · L1 · L2" : "L0 · L1"}</span></div>
+                      <div className="flex justify-between"><span>Layers</span><span className="font-medium text-black/70">{variant.prominent ? "BaseWhite · L0 · Tint · L1 · L2" : variant.mode === "dark" ? "L0 · L1" : "L0 · L1 · L2 · L3 · L4"}</span></div>
                     </div>
                   </div>
                 </div>
@@ -109,10 +118,10 @@ export default function App() {
           <div>
             <p className="text-[11px] font-semibold text-black/40 uppercase tracking-widest mb-4">Button / Regular / Small</p>
             <div className="flex flex-row gap-5 flex-wrap">
-              {[false, true].map(p => (
-                <div key={String(p)} className="flex flex-col rounded-2xl overflow-hidden" style={{ background: "rgba(255,255,255,0.6)", boxShadow: "0 1px 0 rgba(255,255,255,0.8) inset, 0 2px 12px rgba(0,0,0,0.07)", backdropFilter: "blur(12px)", width: 260 }}>
-                  <div className="flex items-center justify-center h-36 bg-[#e8e8e8]">
-                    <LiquidButton layers={p ? trueLayers : falseLayers} prominent={p} />
+              {showcaseVariants.map(variant => (
+                <div key={`${variant.mode}-${variant.prominent}`} className="flex flex-col rounded-2xl overflow-hidden" style={{ background: "rgba(255,255,255,0.6)", boxShadow: "0 1px 0 rgba(255,255,255,0.8) inset, 0 2px 12px rgba(0,0,0,0.07)", backdropFilter: "blur(12px)", width: 260 }}>
+                  <div className="flex items-center justify-center h-36" style={{ background: variant.mode === "dark" ? "#000000" : "#ffffff" }}>
+                    <LiquidButton layers={variant.layers} mode={variant.mode} prominent={variant.prominent} />
                   </div>
                   <div className="flex flex-col gap-3 px-4 py-4">
                     <div>
@@ -121,12 +130,12 @@ export default function App() {
                     </div>
                     <div className="w-full h-px bg-black/6" />
                     <div className="flex flex-wrap gap-1.5">
-                      <Tag>Mode=Light</Tag><Tag>Active=True</Tag><Tag>Prominent={p ? "True" : "False"}</Tag>
+                      <Tag>Mode={variant.mode}</Tag><Tag>Active=False</Tag><Tag>Prominent={variant.prominent ? "True" : "False"}</Tag>
                     </div>
                     <div className="flex flex-col gap-1 text-[11px] text-black/50">
-                      <div className="flex justify-between"><span>Size</span><span className="font-medium text-black/70">146 × 40</span></div>
-                      <div className="flex justify-between"><span>Radius</span><span className="font-medium text-black/70">10px</span></div>
-                      <div className="flex justify-between"><span>Padding</span><span className="font-medium text-black/70">9px 20px</span></div>
+                      <div className="flex justify-between"><span>Size</span><span className="font-medium text-black/70">{variant.prominent ? "95 × 36" : "127 × 36"}</span></div>
+                      <div className="flex justify-between"><span>Radius</span><span className="font-medium text-black/70">18.72px</span></div>
+                      <div className="flex justify-between"><span>Padding</span><span className="font-medium text-black/70">{variant.prominent ? "0px 12px" : "0px 10px 0px 12px"}</span></div>
                       <div className="flex justify-between"><span>Material</span><span className="font-medium text-black/70">Glass / Regular / Small</span></div>
                     </div>
                   </div>
@@ -210,6 +219,16 @@ export default function App() {
             </button>
           ))}
         </div>
+        <div className="flex mx-3 mt-2 mb-1 rounded-lg overflow-hidden border border-white/10">
+          {(["light", "dark"] as const).map(value => (
+            <button key={value} onClick={() => { setMode(value); setSelectedId(null); }}
+              className="flex-1 text-[11px] py-1.5 font-medium capitalize transition-colors"
+              style={{ background: mode === value ? "rgba(255,255,255,0.12)" : "transparent", color: mode === value ? "white" : "rgba(255,255,255,0.4)" }}
+            >
+              {value}
+            </button>
+          ))}
+        </div>
 
         {/* Layer list */}
         <div className="flex flex-col py-2 flex-1 overflow-y-auto">
@@ -236,18 +255,18 @@ export default function App() {
       </div>
 
       {/* Center — Preview */}
-      <div className="flex-1 flex flex-col items-center justify-center gap-6 bg-[#e8e8e8]">
+      <div className={`flex-1 flex flex-col items-center justify-center gap-6 ${mode === "dark" ? "bg-[#171719]" : "bg-[#e8e8e8]"}`}>
         <div className="flex flex-col items-center gap-2">
           <p className="text-[10px] font-medium text-black/30 uppercase tracking-widest">Material</p>
-          <LiquidGlass layers={layers} />
+          <LiquidGlass layers={layers} mode={mode} />
         </div>
         <div className="flex flex-col items-center gap-2">
           <p className="text-[10px] font-medium text-black/30 uppercase tracking-widest">Button</p>
-          <LiquidButton layers={layers} prominent={prominent} />
+          <LiquidButton layers={layers} mode={mode} prominent={prominent} />
         </div>
         <div className="flex gap-1.5">
-          <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-black/10 text-black/50">Mode=Light</span>
-          <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-black/10 text-black/50">Active=True</span>
+          <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-black/10 text-black/50">Mode={mode}</span>
+          <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-black/10 text-black/50">Active=False</span>
           <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-black/10 text-black/50">Prominent={prominent ? "True" : "False"}</span>
         </div>
       </div>
@@ -317,7 +336,8 @@ export default function App() {
 
             <button
               onClick={() => {
-                const def = (prominent ? prominentLayers : defaultLayers).find(l => l.id === selected.id);
+                const defaults = prominent ? prominentLayers : mode === "dark" ? darkDefaultLayers : defaultLayers;
+                const def = defaults.find(l => l.id === selected.id);
                 if (def) updateLayer(selected.id, def);
               }}
               className="mt-auto text-[11px] py-2 rounded-lg border border-white/10 text-white/40 hover:text-white/70 hover:border-white/20 transition-colors"

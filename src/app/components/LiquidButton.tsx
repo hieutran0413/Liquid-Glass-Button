@@ -31,21 +31,26 @@ export const defaultLayers: LiquidLayer[] = [
   {
     id: "layer0", name: "Layer 0", visible: true,
     position: { top: 0, right: 0, bottom: 0, left: 0 }, borderRadius: 1000,
-    background: "linear-gradient(0deg, rgba(0,0,0,0.21), rgba(0,0,0,0.21)), rgba(255,255,255,0.4)",
-    boxShadow: "0px 8px 15px rgba(0,0,0,0.02), -1.25px 0px 0px -0.75px rgba(31,26,26,0), 1.25px 0px 0px -0.75px rgba(31,26,26,0.27), 0px 0px 0px 0.5px rgba(37,31,31,0.18)",
+    background: "rgba(255,255,255,0.4)",
+    boxShadow: "0px 8px 15px rgba(0,0,0,0.02), 1.25px 0px 0px -0.75px rgba(31,26,26,0.27), 0px 0px 0px 0.5px rgba(37,31,31,0.18)",
   },
   {
-    id: "layer1a", name: "Layer 1 — plus-lighter", visible: true,
+    id: "layer0b", name: "Layer 1 — black overlay", visible: true,
+    position: { top: 0, right: 0, bottom: 0, left: 0 }, borderRadius: 1000,
+    background: "rgba(0,0,0,0.21)",
+  },
+  {
+    id: "layer1a", name: "Layer 2 — plus-lighter", visible: true,
     position: { top: 0, right: 0, bottom: 0, left: 0 }, borderRadius: 1000,
     background: "rgba(68,68,68,0.6)", mixBlendMode: "plus-lighter",
   },
   {
-    id: "layer1b", name: "Layer 1 — luminosity", visible: true,
+    id: "layer1b", name: "Layer 3 — luminosity", visible: true,
     position: { top: 0, right: 0, bottom: 0, left: 0 }, borderRadius: 1000,
     background: "rgba(248,248,248,0.05)", mixBlendMode: "luminosity",
   },
   {
-    id: "layer1c", name: "Layer 1 — inset shadows", visible: true,
+    id: "layer1c", name: "Layer 2 — inset shadows", visible: true,
     position: { top: 0, right: 0, bottom: 0, left: 0 }, borderRadius: 1000,
     boxShadow: "inset 0px -0.45px 0px rgba(255,255,255,0.24), inset 0px -7px 5.4px rgba(255,255,255,0.01), inset 0px -4px 8px rgba(255,255,255,0.2), inset 0px 1px 0.5px rgba(255,255,255,0.13)",
   },
@@ -128,19 +133,22 @@ export interface LiquidButtonProps extends ButtonHTMLAttributes<HTMLButtonElemen
 }
 
 export function LiquidButton({ mode = "light", prominent = false, layers, leadingIcon, children = "Get in touch", className = "", style, ...props }: LiquidButtonProps) {
-  const contentColor = "#171719";
+  // Figma Section 2: prominent uses the same tinted material in both modes;
+  // secondary dark keeps the light text treatment from the dark glass CSS.
+  const contentColor = prominent || mode === "light" ? "#0C0A09" : "#FBFAF9";
   const resolvedLayers = layers ?? (prominent ? prominentLayers : mode === "dark" ? darkDefaultLayers : defaultLayers);
+  const renderedIcon = prominent ? leadingIcon : (leadingIcon ?? <MessageIcon color={contentColor} />);
 
   return (
     <button
       {...props}
-      className={`relative inline-flex items-center justify-center overflow-visible px-5 py-[9px] rounded-[10px] select-none cursor-pointer active:scale-90 transition-transform duration-150 border-0 bg-transparent outline-none isolate ${className}`}
-      style={{ height: 40, ...style }}
+      className={`relative inline-flex items-center justify-center overflow-visible select-none cursor-pointer active:scale-90 transition-transform duration-150 border-0 bg-transparent outline-none isolate ${prominent ? "px-3" : "pl-3 pr-2.5"} ${className}`}
+      style={{ height: 36, borderRadius: 18.72, ...style }}
     >
-      <LiquidGlass layers={resolvedLayers} className="absolute inset-0" borderRadius={10} />
-      <span className="relative z-10 flex items-center gap-[5px]">
-        {leadingIcon ?? <MessageIcon color={contentColor} />}
-        <span className="whitespace-nowrap" style={{ fontFamily: "'Pretendard JP', sans-serif", fontFeatureSettings: '"ss10"', fontStyle: "normal", fontWeight: prominent ? 600 : 500, fontSize: prominent ? 16 : 15, lineHeight: prominent ? "24px" : "22px", color: contentColor }}>{children}</span>
+      <LiquidGlass layers={resolvedLayers} className="absolute inset-0" borderRadius={18.72} />
+      <span className="relative z-10 flex items-center gap-1.5">
+        {renderedIcon}
+        <span className="whitespace-nowrap" style={{ fontFamily: "'Google Sans Flex', 'Pretendard JP', sans-serif", fontFeatureSettings: '"ss10"', fontStyle: "normal", fontWeight: 500, fontSize: 14, lineHeight: "14px", color: contentColor }}>{children}</span>
       </span>
     </button>
   );
